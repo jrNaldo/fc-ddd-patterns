@@ -26,24 +26,70 @@ export default class OrderRepository implements OrderRepositoryInterface {
   }
 
   async update(entity: Order): Promise<void> {
+    const itensExistentes = await OrderItemModel.findAll({
+      where: {
+        order_id: entity.id,
+      },
+    });
+
     await OrderModel.update(
       {
         customer_id: entity.customerId,
         total: entity.total(),
-        items: entity.items.map((item) => ({
-          id:item.id,
-          name: item.name,
-          price: item.price,
-          product_id: item.productId,
-          quantity: item.quantity,
-        }))
       },
       {
         where: {
           id: entity.id,
         },
       }
-    )
+    );
+
+    const itensParaAtualizar = entity.items.filter((item) =>
+      itensExistentes.some((existente) => existente.id === item.id)
+    );
+
+    for (const item of itensParaAtualizar) {
+      await OrderItemModel.update(
+        {
+          name: item.name,
+          price: item.price,
+          product_id: item.productId,
+          quantity: item.quantity,
+        },
+        {
+          where: {
+            id: item.id,
+          },
+        }
+      );
+    }
+
+    const itensParaRemover = itensExistentes.filter((existente) =>
+      !entity.items.some((item) => item.id === existente.id)
+    );
+
+    for (const item of itensParaRemover) {
+      await OrderItemModel.destroy({
+        where: {
+          id: item.id,
+        },
+      });
+    }
+
+    const itensParaCriar = entity.items.filter((item) =>
+      !itensExistentes.some((existente) => existente.id === item.id)
+    );
+
+    for (const item of itensParaCriar) {
+      await OrderItemModel.create({
+        id: item.id,
+        name: item.name,
+        price: item.price,
+        product_id: item.productId,
+        quantity: item.quantity,
+        order_id: entity.id,
+      });
+    }
   }
 
   async find(id: string): Promise<Order> {
