@@ -1,4 +1,7 @@
 import Address from "../value-object/address";
+import CustomerAddressChanged from "../event/customer-address-changed.event";
+import CustomerCreatedEvent from "../event/customer-created.event";
+import EventInterface from "../../@shared/event/event.interface";
 
 export default class Customer {
   private _id: string;
@@ -6,11 +9,19 @@ export default class Customer {
   private _address!: Address;
   private _active: boolean = false;
   private _rewardPoints: number = 0;
+  private _events: EventInterface[] = [];
 
   constructor(id: string, name: string) {
     this._id = id;
     this._name = name;
     this.validate();
+    const event = new CustomerCreatedEvent({
+      id: this._id,
+      name: this._name,
+      address: this._address
+    });
+
+    this._events.push(event); 
   }
 
   get id(): string {
@@ -43,8 +54,23 @@ export default class Customer {
     return this._address;
   }
   
+  get events(): EventInterface[] {
+    return this._events;
+  }
+
+  clearEvents(): void {
+    this._events = [];
+  }
+
   changeAddress(address: Address) {
     this._address = address;
+    const event = new CustomerAddressChanged({
+      id: this._id,
+      name: this._name,
+      address: address
+    });
+
+    this._events.push(event);
   }
 
   isActive(): boolean {

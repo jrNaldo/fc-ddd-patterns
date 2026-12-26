@@ -1,5 +1,9 @@
 import Address from "../value-object/address";
 import Customer from "./customer";
+import EnviaConsoleLog1Handler from "../event/handler/enviar-console-log1.handler";
+import EnviaConsoleLog2Handler from "../event/handler/enviar-console-log2.handler";
+import EventDispatcher from "../../@shared/event/event-dispatcher";
+import EnviaConsoleLogHandler from "../event/handler/enviar-console-log.handler";
 
 describe("Customer unit tests", () => {
   it("should throw error when id is empty", () => {
@@ -59,5 +63,38 @@ describe("Customer unit tests", () => {
 
     customer.addRewardPoints(10);
     expect(customer.rewardPoints).toBe(20);
+  });
+
+  it("should add CustomerAddressChanged event when address is changed", () => {
+    const customer = new Customer("1", "Customer 1");
+    const address = new Address("Street 1", 123, "13330-250", "São Paulo");
+
+    const eventDispatcher = new EventDispatcher();
+    const handler = new EnviaConsoleLogHandler();
+
+    customer.changeAddress(address);
+    const event = customer.events[1];
+    
+    eventDispatcher.register("CustomerAddressChanged", handler);
+    eventDispatcher.notify(event);
+
+    expect(event.constructor.name).toBe("CustomerAddressChanged");
+  });
+
+  it("should add CustomerCreatedEvent when customer is created", () => {
+    const customer = new Customer("1", "Customer 1");
+
+    const eventDispatcher = new EventDispatcher();
+    const handler1 = new EnviaConsoleLog1Handler();
+    const handler2 = new EnviaConsoleLog2Handler();
+
+    eventDispatcher.register("CustomerCreatedEvent", handler1);
+    eventDispatcher.register("CustomerCreatedEvent", handler2);
+    
+    const event = customer.events[0];
+
+    eventDispatcher.notify(customer.events[0]);
+
+    expect(event.constructor.name).toBe("CustomerCreatedEvent");
   });
 });

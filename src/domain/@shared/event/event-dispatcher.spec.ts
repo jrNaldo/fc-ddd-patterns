@@ -19,6 +19,7 @@ describe("Domain events tests", () => {
       eventDispatcher.getEventHandlers["ProductCreatedEvent"][0]
     ).toMatchObject(eventHandler);
   });
+  });
 
   it("should unregister an event handler", () => {
     const eventDispatcher = new EventDispatcher();
@@ -76,7 +77,6 @@ describe("Domain events tests", () => {
 
     // Quando o notify for executado o SendEmailWhenProductIsCreatedHandler.handle() deve ser chamado
     eventDispatcher.notify(productCreatedEvent);
-
+    
     expect(spyEventHandler).toHaveBeenCalled();
   });
-});
